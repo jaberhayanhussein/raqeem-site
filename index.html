@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>رقيم — نُرقّم شغلك | داشبورد من ملف الإكسل</title>
+<meta name="description" content="رقيم للأنظمة الرقمية: نحوّل ملفات الإكسل الفوضوية إلى لوحة واحدة على جوالك — الإيرادات، الأرباح، الديون، المخزون — تتحدّث تلقائياً من Google Sheets. تسليم عن بُعد خلال 7 أيام.">
+<meta name="theme-color" content="#0E1A2B">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='118' fill='%230F9D76'/><g fill='%2306251D'><rect x='116' y='298' width='58' height='98' rx='19'/><rect x='202' y='238' width='58' height='158' rx='19'/><rect x='288' y='176' width='58' height='220' rx='19'/><circle cx='404' cy='172' r='32'/></g></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#0E1A2B; --navy-2:#16263C; --ink:#0F172A; --muted:#64748B; --muted-2:#94A3B8;
+    --teal:#0F9D76; --mint:#2BD9AE; --blue:#2563EB; --canvas:#F4F6FA;
+    --line:#E6EBF2; --white:#fff; --amber:#C98A00; --red:#DC2626;
+    --radius:18px; --shadow:0 1px 2px rgba(15,23,42,.04), 0 18px 40px -24px rgba(15,23,42,.25);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; font-family:'IBM Plex Sans Arabic', Tahoma, system-ui, sans-serif;
+    background:var(--canvas); color:var(--ink); font-size:15px; line-height:1.75;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit;text-decoration:none}
+  img,svg{display:block}
+  .wrap{width:min(1120px, 92%); margin-inline:auto}
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    padding:12px 20px; border-radius:12px; font-weight:700; font-size:14px;
+    border:1px solid transparent; cursor:pointer; transition:.18s; white-space:nowrap;
+  }
+  .btn-primary{background:var(--teal); color:#03241C; box-shadow:0 10px 22px -12px rgba(15,157,118,.7)}
+  .btn-primary:hover{background:#14b489; transform:translateY(-1px)}
+  .btn-ghost{background:#fff; border-color:var(--line); color:var(--ink)}
+  .btn-ghost:hover{border-color:#cbd7e6}
+  .btn-dark{background:var(--navy); color:#fff}
+  .btn-dark:hover{background:#17283f}
+
+  /* ===== NAV ===== */
+  header{
+    position:sticky; top:0; z-index:40; background:rgba(244,246,250,.86);
+    backdrop-filter:blur(14px); border-bottom:1px solid var(--line);
+  }
+  .nav{display:flex; align-items:center; justify-content:space-between; gap:18px; padding:12px 0}
+  .brand{display:flex; align-items:center; gap:10px}
+  .brand svg{width:38px;height:38px;border-radius:11px}
+  .brand b{font-size:17px; letter-spacing:-.2px; display:block; line-height:1.2}
+  .brand small{font-size:10px; color:var(--muted-2); letter-spacing:1.2px}
+  .links{display:flex; gap:22px; font-size:13.5px; color:#334155}
+  .links a:hover{color:var(--teal)}
+  .nav-cta{display:flex; gap:8px; align-items:center}
+
+  /* ===== HERO ===== */
+  .hero{position:relative; padding:64px 0 44px; overflow:hidden}
+  .hero::before{
+    content:""; position:absolute; inset:-40% -10% auto auto; width:620px; height:620px;
+    background:radial-gradient(circle at 30% 30%, rgba(43,217,174,.20), transparent 62%);
+    pointer-events:none;
+  }
+  .hero::after{
+    content:""; position:absolute; inset:auto auto -40% -10%; width:520px; height:520px;
+    background:radial-gradient(circle at 60% 40%, rgba(37,99,235,.13), transparent 65%);
+    pointer-events:none;
+  }
+  .hero-grid{position:relative; display:grid; grid-template-columns:1.05fr .95fr; gap:46px; align-items:center}
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:7px; background:#E9F8F2; color:#0B7A5B;
+    border:1px solid #C8EFE2; padding:5px 11px; border-radius:99px; font-size:11.5px; font-weight:700;
+  }
+  h1{font-size:clamp(28px, 3.6vw, 46px); line-height:1.25; letter-spacing:-1px; margin:16px 0 14px}
+  h1 em{font-style:normal; color:var(--teal); position:relative; z-index:0}
+  h1 em::after{
+    content:""; position:absolute; inset-inline:0; bottom:2px; height:9px; background:rgba(43,217,174,.28);
+    border-radius:3px; z-index:-1;
+  }
+  .hero p.lead{font-size:16.5px; color:#475569; margin:0 0 24px; max-width:52ch}
+  .hero-actions{display:flex; gap:10px; flex-wrap:wrap; align-items:center}
+  .hero-note{font-size:12px; color:var(--muted); margin-top:12px; display:flex; gap:14px; flex-wrap:wrap}
+  .hero-note span{display:inline-flex; align-items:center; gap:5px}
+  .dot{width:6px;height:6px;border-radius:99px;background:var(--teal);display:inline-block}
+
+  /* ===== DASH MOCK ===== */
+  .mock{
+    background:#fff; border:1px solid var(--line); border-radius:20px; padding:16px;
+    box-shadow:0 30px 60px -30px rgba(15,23,42,.35), 0 2px 4px rgba(15,23,42,.04);
+    position:relative; transform:rotate(-.4deg);
+  }
+  .mock-head{display:flex; align-items:center; justify-content:space-between; margin-bottom:12px}
+  .mock-head b{font-size:12.5px}
+  .mock-head small{font-size:9.5px; color:var(--muted-2)}
+  .mock-live{display:inline-flex; align-items:center; gap:5px; font-size:9.5px; color:#0B7A5B; background:#E9F8F2; padding:2px 7px; border-radius:99px; font-weight:700}
+  .mock-kpis{display:grid; grid-template-columns:repeat(3,1fr); gap:7px; margin-bottom:12px}
+  .mock-kpi{background:#F8FAFD; border:1px solid #EDF2F8; border-radius:10px; padding:8px 9px}
+  .mock-kpi small{display:block; font-size:8.5px; color:var(--muted)}
+  .mock-kpi b{font-size:15px; letter-spacing:-.4px}
+  .mock-kpi i{font-style:normal; font-size:8.5px; color:#0B7A5B; font-weight:700}
+  .mock-body{display:grid; grid-template-columns:1.5fr 1fr; gap:10px}
+  .bars{display:flex; align-items:flex-end; gap:6px; height:96px; padding:6px 4px 0; border-bottom:1px solid #EEF2F7}
+  .bars i{flex:1; border-radius:4px 4px 0 0; background:linear-gradient(180deg,#5b8def,#2563EB); opacity:.9}
+  .bars i:nth-child(even){background:linear-gradient(180deg,#3ee0b4,#0F9D76)}
+  .donut{
+    width:96px;height:96px;border-radius:50%;margin:auto;
+    background:conic-gradient(#0E1A2B 0 46%, #2563EB 46% 70%, #0F9D76 70% 88%, #C98A00 88% 100%);
+    position:relative;
+  }
+  .donut::after{content:""; position:absolute; inset:26px; background:#fff; border-radius:50%}
+  .donut-wrap{display:grid; place-items:center; gap:4px}
+  .donut-wrap small{font-size:8px; color:var(--muted)}
+  .float-tag{
+    position:absolute; bottom:-14px; inset-inline-start:-12px; background:var(--navy); color:#fff;
+    font-size:10.5px; padding:7px 11px; border-radius:10px; box-shadow:0 12px 24px -12px rgba(0,0,0,.5);
+  }
+  .float-tag b{color:var(--mint)}
+
+  /* ===== STRIP ===== */
+  .strip{background:#fff; border-block:1px solid var(--line); padding:14px 0; margin-top:26px}
+  .strip .wrap{display:flex; flex-wrap:wrap; gap:10px 30px; justify-content:center; font-size:12px; color:#475569}
+  .strip span{display:inline-flex; align-items:center; gap:7px}
+  .check{width:16px;height:16px;border-radius:99px;background:#E9F8F2;color:#0B7A5B;display:grid;place-items:center;font-size:10px;font-weight:700}
+
+  /* ===== SECTIONS ===== */
+  section{padding:58px 0}
+  section[id]{scroll-margin-top:84px}
+  .sec-head{max-width:640px; margin-bottom:30px}
+  .sec-head span{font-size:12px; font-weight:700; color:var(--teal); letter-spacing:.8px}
+  .sec-head h2{font-size:clamp(22px,2.6vw,32px); margin:6px 0 10px; letter-spacing:-.6px; line-height:1.35}
+  .sec-head p{margin:0; color:#475569; font-size:14.5px}
+
+  .cols-3{display:grid; grid-template-columns:repeat(3,1fr); gap:16px}
+  .card{background:#fff; border:1px solid var(--line); border-radius:var(--radius); padding:20px; box-shadow:var(--shadow)}
+  .card h3{font-size:15px; margin:0 0 6px}
+  .card p{margin:0; font-size:13px; color:#5B6B80; line-height:1.7}
+  .ico-box{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:#F1F5FB;margin-bottom:12px;font-size:16px}
+
+  /* before/after */
+  .ba{display:grid; grid-template-columns:1fr 1fr; gap:16px; align-items:stretch}
+  .ba-panel{border-radius:var(--radius); padding:16px; border:1px solid var(--line); background:#fff; box-shadow:var(--shadow); overflow:hidden}
+  .ba-label{display:inline-flex; align-items:center; gap:6px; font-size:11px; font-weight:700; padding:3px 9px; border-radius:99px; margin-bottom:10px}
+  .ba-label.bad{background:#FDECEC; color:#B91C1C}
+  .ba-label.good{background:#E9F8F2; color:#0B7A5B}
+  table.messy{width:100%; border-collapse:collapse; font-size:10px; color:#64748B}
+  table.messy th{background:#F6F8FB; padding:4px 5px; font-weight:600; border:1px solid #EDF1F6; font-size:9px}
+  table.messy td{padding:4px 5px; border:1px solid #EDF1F6; white-space:nowrap}
+  table.messy td.err{background:#FDECEC; color:#B91C1C}
+  table.messy td.blank{background:#FFF8E6}
+  .ba-clean{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+  .clean-kpi{background:#F8FAFD; border:1px solid #EDF2F8; border-radius:10px; padding:9px}
+  .clean-kpi small{display:block; font-size:9px; color:var(--muted)}
+  .clean-kpi b{font-size:17px; letter-spacing:-.4px}
+  .clean-bars{display:flex; align-items:flex-end; gap:5px; height:74px; margin-top:10px; border-bottom:1px solid #EEF2F7; padding-bottom:2px}
+  .clean-bars i{flex:1; background:#2563EB; border-radius:3px 3px 0 0; opacity:.85}
+  .clean-bars i:nth-child(3n){background:#0F9D76}
+  .ba-foot{font-size:11px; color:var(--muted); margin-top:10px}
+
+  /* features */
+  .feat{display:grid; grid-template-columns:repeat(3,1fr); gap:16px}
+  .feat .card{display:flex; gap:12px; align-items:flex-start}
+  .feat .ico-box{margin:0; flex:0 0 38px}
+
+  /* pricing */
+  .prices{display:grid; grid-template-columns:repeat(4,1fr); gap:14px; align-items:stretch}
+  .price{background:#fff; border:1px solid var(--line); border-radius:var(--radius); padding:20px; display:flex; flex-direction:column; box-shadow:var(--shadow)}
+  .price.hot{border-color:#B9EBDD; box-shadow:0 0 0 3px rgba(43,217,174,.14), var(--shadow); position:relative}
+  .price.hot::before{content:"الأكثر طلباً"; position:absolute; top:-11px; inset-inline-start:18px; background:var(--teal); color:#03241C; font-size:10px; font-weight:700; padding:2px 9px; border-radius:99px}
+  .price h3{font-size:14px; margin:0 0 2px}
+  .price .for{font-size:11px; color:var(--muted); min-height:34px}
+  .price .amount{font-size:29px; font-weight:700; letter-spacing:-1px; margin:8px 0 0}
+  .price .amount small{font-size:11px; color:var(--muted); font-weight:400; letter-spacing:0}
+  .price .monthly{font-size:11px; color:var(--teal); font-weight:700; margin-bottom:12px}
+  .price ul{list-style:none; padding:0; margin:0 0 16px; display:grid; gap:7px; font-size:11.5px; color:#475569}
+  .price li{display:flex; gap:6px; align-items:flex-start}
+  .price li::before{content:"✓"; color:var(--teal); font-weight:700; font-size:10px; margin-top:3px}
+  .price .btn{margin-top:auto; width:100%; font-size:12.5px; padding:9px}
+
+  /* process */
+  .steps{display:grid; grid-template-columns:repeat(5,1fr); gap:12px; counter-reset:s}
+  .step{background:#fff; border:1px solid var(--line); border-radius:14px; padding:15px; position:relative}
+  .step b{display:block; font-size:12.5px; margin-bottom:4px}
+  .step p{margin:0; font-size:11px; color:#64748B; line-height:1.65}
+  .step i{
+    position:absolute; top:-11px; inset-inline-start:14px; width:24px;height:24px;border-radius:8px;
+    background:var(--navy); color:#fff; font-style:normal; font-size:11px; font-weight:700;
+    display:grid; place-items:center;
+  }
+
+  /* guarantee */
+  .guarantee{
+    background:linear-gradient(120deg,#0E1A2B,#16324A); color:#E6EEF7; border-radius:20px;
+    padding:26px 28px; display:grid; grid-template-columns:1.4fr 1fr; gap:22px; align-items:center;
+  }
+  .guarantee h3{margin:0 0 8px; font-size:19px; color:#fff; letter-spacing:-.3px}
+  .guarantee p{margin:0; font-size:13px; color:#B9C8DA; line-height:1.8}
+  .guarantee .btn{justify-self:start}
+
+  /* faq */
+  details{background:#fff; border:1px solid var(--line); border-radius:12px; padding:14px 16px; margin-bottom:9px}
+  details[open]{border-color:#CFE9E1}
+  summary{cursor:pointer; font-weight:600; font-size:13.5px; list-style:none; display:flex; justify-content:space-between; gap:10px}
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:"+"; color:var(--teal); font-weight:700}
+  details[open] summary::after{content:"−"}
+  details p{margin:8px 0 0; font-size:12.5px; color:#5B6B80; line-height:1.8}
+
+  /* cta */
+  .cta-band{background:#fff; border:1px solid var(--line); border-radius:22px; padding:34px; text-align:center; box-shadow:var(--shadow)}
+  .cta-band h2{margin:0 0 8px; font-size:clamp(21px,2.4vw,29px); letter-spacing:-.6px}
+  .cta-band p{margin:0 auto 18px; color:#5B6B80; font-size:13.5px; max-width:56ch}
+  .cta-actions{display:flex; gap:10px; justify-content:center; flex-wrap:wrap}
+
+  footer{padding:26px 0 40px; color:var(--muted); font-size:11.5px}
+  footer .wrap{display:flex; flex-wrap:wrap; gap:10px 24px; align-items:center; justify-content:space-between}
+  footer .fl{display:flex; gap:16px; flex-wrap:wrap}
+  footer a:hover{color:var(--ink)}
+
+  @media (max-width:960px){
+    .hero-grid{grid-template-columns:1fr; gap:34px}
+    .mock{transform:none}
+    .links{display:none}
+    .cols-3,.feat{grid-template-columns:1fr 1fr}
+    .prices{grid-template-columns:1fr 1fr}
+    .steps{grid-template-columns:1fr 1fr}
+    .guarantee{grid-template-columns:1fr}
+    .ba{grid-template-columns:1fr}
+  }
+  @media (max-width:600px){
+    .cols-3,.feat,.prices,.steps{grid-template-columns:1fr}
+    .nav-cta .btn-ghost{display:none}
+    section{padding:40px 0}
+    .hero{padding:38px 0 26px}
+    .guarantee{padding:20px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="#top" aria-label="رقيم">
+      <svg viewBox="0 0 512 512" aria-hidden="true">
+        <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#2BD9AE"/><stop offset=".55" stop-color="#0F9D76"/><stop offset="1" stop-color="#2563EB"/>
+        </linearGradient></defs>
+        <rect width="512" height="512" rx="118" fill="url(#lg)"/>
+        <g fill="#06251D">
+          <rect x="116" y="298" width="58" height="98" rx="19"/>
+          <rect x="202" y="238" width="58" height="158" rx="19"/>
+          <rect x="288" y="176" width="58" height="220" rx="19"/>
+          <circle cx="404" cy="172" r="32"/>
+        </g>
+      </svg>
+      <span><b>رقيم</b><small>RAQEEM · DIGITAL SYSTEMS</small></span>
+    </a>
+    <nav class="links">
+      <a href="#problem">المشكلة</a>
+      <a href="#before-after">قبل / بعد</a>
+      <a href="#prices">الباقات</a>
+      <a href="#how">كيف نعمل</a>
+      <a href="#faq">أسئلة</a>
+    </nav>
+    <div class="nav-cta">
+      <a class="btn btn-ghost" href="demo.html" target="_blank" rel="noopener">شوف نموذج</a>
+      <a class="btn btn-primary" href="https://wa.me/963985202366?text=مرحبا%20رقيم،%20بدي%20تشخيص%20مجاني%20لشغلي" target="_blank" rel="noopener">تشخيص مجاني</a>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="eyebrow"><i class="dot"></i> تسليم عن بُعد · بدون زيارات</span>
+        <h1>من ملف إكسل فوضوي…<br>إلى <em>لوحة واحدة</em> تحكم بها شغلك</h1>
+        <p class="lead">
+          نحوّل بيانات محلك — المبيعات، المخزون، الديون، الأرباح — إلى داشبورد عربي على جوالك،
+          يتحدّث تلقائياً من Google Sheets. تفتحه بضغطة، وتعرف وين ربحك ووين رأس مالك نايم.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="https://wa.me/963985202366?text=مرحبا%20رقيم،%20بدي%20تشخيص%20مجاني%20لشغلي" target="_blank" rel="noopener">اطلب تشخيص مجاني (15 دقيقة)</a>
+          <a class="btn btn-ghost" href="demo.html" target="_blank" rel="noopener">شوف الداشبورد الحيّ</a>
+        </div>
+        <div class="hero-note">
+          <span><i class="dot"></i> 5–7 أيام تسليم</span>
+          <span><i class="dot"></i> دفعة أولى آمنة</span>
+          <span><i class="dot"></i> بياناتك تبقى عندك</span>
+        </div>
+      </div>
+
+      <div>
+        <div class="mock">
+          <div class="mock-head">
+            <div><b>موبايل سنتر — دمشق</b><br><small>لوحة المحل · تشرين الثاني 2026</small></div>
+            <span class="mock-live"><i class="dot" style="background:#0B7A5B"></i> متزامن</span>
+          </div>
+          <div class="mock-kpis">
+            <div class="mock-kpi"><small>المبيعات</small><b>$38,400</b><br><i>▲ 9.1%</i></div>
+            <div class="mock-kpi"><small>صافي الربح</small><b>$7,120</b><br><i>هامش 18.5%</i></div>
+            <div class="mock-kpi"><small>ديون الزبائن</small><b>$9,850</b><br><i style="color:#B91C1C">3 متأخرة</i></div>
+          </div>
+          <div class="mock-body">
+            <div>
+              <div class="bars" aria-hidden="true">
+                <i style="height:38%"></i><i style="height:52%"></i><i style="height:44%"></i>
+                <i style="height:63%"></i><i style="height:58%"></i><i style="height:76%"></i>
+                <i style="height:70%"></i><i style="height:88%"></i><i style="height:100%"></i>
+              </div>
+              <small style="font-size:8px;color:#94A3B8">المبيعات — آخر 9 أشهر</small>
+            </div>
+            <div class="donut-wrap">
+              <div class="donut" aria-hidden="true"></div>
+              <small>حسب القسم</small>
+            </div>
+          </div>
+          <div class="float-tag">آخر تحديث: <b>قبل 4 دقائق</b> — من Google Sheets</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="strip">
+    <div class="wrap">
+      <span><i class="check">✓</i> كل شيء عن بُعد — واتساب و Google Meet</span>
+      <span><i class="check">✓</i> عربي بالكامل وعلى الجوال</span>
+      <span><i class="check">✓</i> ربط تلقائي بـ Google Sheets</span>
+      <span><i class="check">✓</i> ضمان مطابقة الأرقام</span>
+    </div>
+  </div>
+
+  <!-- PROBLEM -->
+  <section id="problem">
+    <div class="wrap">
+      <div class="sec-head">
+        <span>المشكلة</span>
+        <h2>شغلك ماشي… بس أرقامك مبعثرة</h2>
+        <p>ثلاثة أشياء تتكرر عند أغلب أصحاب المحلات والتجارة. إذا واحدة منها تعرفها، هذا موعدك.</p>
+      </div>
+      <div class="cols-3">
+        <div class="card">
+          <div class="ico-box">📄</div>
+          <h3>أرقامك بأربع ملفات</h3>
+          <p>ملف مبيعات، ملف مخزون، دفتر ديون، ورسائل واتساب. آخر الشهر تقضي أياماً تجمعها، وبالآخر تطلع بقرار على إحساس.</p>
+        </div>
+        <div class="card">
+          <div class="ico-box">💸</div>
+          <h3>ما تعرف ربحك الحقيقي</h3>
+          <p>بتعرف كم بعت، بس ما بتعرف كم ربحت بعد تكلفة البضاعة والمصاريف. وربما تبيع أكثر وتكسب أقل.</p>
+        </div>
+        <div class="card">
+          <div class="ico-box">🧾</div>
+          <h3>الديون تتجمّع بصمت</h3>
+          <p>كل زبون بيعرف كم عليه… إلا أنت. وبعد 90 يوماً يصير المبلغ مشكلة، وأحياناً خسارة.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BEFORE AFTER -->
+  <section id="before-after" style="padding-top:10px">
+    <div class="wrap">
+      <div class="sec-head">
+        <span>الفرق</span>
+        <h2>نفس البيانات — شكلين مختلفين</h2>
+        <p>ما منغيّر نظامك ولا ملفاتك. مناخذ نسخة، ننظّفها، ونبني فوقها اللوحة.</p>
+      </div>
+      <div class="ba">
+        <div class="ba-panel">
+          <span class="ba-label bad">✕ قبل</span>
+          <table class="messy">
+            <thead><tr><th>التاريخ</th><th>العميل</th><th>الإجمالي</th><th>ملاحظات</th></tr></thead>
+            <tbody>
+              <tr><td>01/9/2026</td><td>الهدى</td><td class="err">560$</td><td></td></tr>
+              <tr><td>2026-09-03</td><td>النور للتجارة</td><td class="err">1,377 ل.س</td><td>دفعة أولى</td></tr>
+              <tr><td>4 أيلول</td><td>مطعم الشام</td><td class="err">٣٤٠٠ ل.س</td><td></td></tr>
+              <tr><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+              <tr><td>06/9/2026</td><td>أبو أحمد</td><td class="err">2,048 دولار</td><td></td></tr>
+              <tr><td>7/9/2026</td><td>الهدى</td><td class="err">1,055$</td><td></td></tr>
+              <tr><td>المجموع</td><td></td><td>=SUM(...)</td><td></td></tr>
+            </tbody>
+          </table>
+          <p class="ba-foot">تواريخ نصية · عملات مختلطة · أسماء مكرّرة · صفوف فارغة · إجمالي لا يعمل.</p>
+        </div>
+
+        <div class="ba-panel">
+          <span class="ba-label good">✓ بعد</span>
+          <div class="ba-clean">
+            <div class="clean-kpi"><small>إيرادات الشهر</small><b>$184,500</b></div>
+            <div class="clean-kpi"><small>صافي الربح</small><b>$41,200</b></div>
+            <div class="clean-kpi"><small>ديون الزبائن</small><b>$23,400</b></div>
+            <div class="clean-kpi"><small>أصناف راكدة</small><b>34</b></div>
+          </div>
+          <div class="clean-bars" aria-hidden="true">
+            <i style="height:34%"></i><i style="height:44%"></i><i style="height:40%"></i>
+            <i style="height:58%"></i><i style="height:52%"></i><i style="height:68%"></i>
+            <i style="height:62%"></i><i style="height:80%"></i><i style="height:100%"></i>
+          </div>
+          <p class="ba-foot">مؤشرات واضحة · تحديث تلقائي · تنبيهات · اختصار على شاشة الجوال.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WHAT YOU GET -->
+  <section>
+    <div class="wrap">
+      <div class="sec-head">
+        <span>ما تحصل عليه</span>
+        <h2>لوحة واحدة، وستة أشياء تحلّها</h2>
+      </div>
+      <div class="feat">
+        <div class="card"><div class="ico-box">📊</div><div><h3>مؤشرات شهرك</h3><p>الإيراد، الربح، الهامش، عدد الفواتير — تُحدَّث وحدها.</p></div></div>
+        <div class="card"><div class="ico-box">🧾</div><div><h3>ديون الزبائن بأعمارها</h3><p>مين متأخر، كم، ومن إيمتى — قبل ما تصير خسارة.</p></div></div>
+        <div class="card"><div class="ico-box">📦</div><div><h3>المخزون الراكد</h3><p>الأصناف اللي ما تحرّكت، وقيمتها، ورأس مالك النايم.</p></div></div>
+        <div class="card"><div class="ico-box">🏆</div><div><h3>الأصناف الأكثر ربحاً</h3><p>مش الأكثر مبيعاً — الأكثر ربحاً. قرار الشراء يصير أسهل.</p></div></div>
+        <div class="card"><div class="ico-box">🔔</div><div><h3>تنبيهات قبل المشكلة</h3><p>صنف نفد، صلاحية قربت، قسط تأخر — يصلك على واتساب.</p></div></div>
+        <div class="card"><div class="ico-box">📱</div><div><h3>اختصار على جوالك</h3><p>أيقونة على الشاشة الرئيسية، تفتحها بضغطة — بلا تطبيق ولا تسجيل دخول معقّد.</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRICES -->
+  <section id="prices" style="padding-top:6px">
+    <div class="wrap">
+      <div class="sec-head">
+        <span>الباقات</span>
+        <h2>أسعار واضحة — بلا مفاجآت</h2>
+        <p>الدفع مرة واحدة للبناء + شهري للاستضافة والتحديث والدعم. خصم 40% لأول 5 عملاء مقابل شهادة وإحالتين.</p>
+      </div>
+      <div class="prices">
+        <div class="price">
+          <h3>أساسية</h3>
+          <div class="for">محل صغير، مصدر بيانات واحد</div>
+          <div class="amount">$120 <small>مرة واحدة</small></div>
+          <div class="monthly">+ $15 / شهر</div>
+          <ul>
+            <li>5 مؤشرات أساسية</li>
+            <li>ملف إكسل واحد</li>
+            <li>داشبورد على الجوال</li>
+            <li>فيديو شرح</li>
+            <li>تعديل واحد</li>
+          </ul>
+          <a class="btn btn-dark" href="https://wa.me/963985202366?text=مرحبا،%20بدي%20باقة%20الأساسية" target="_blank" rel="noopener">ابدأ</a>
+        </div>
+
+        <div class="price hot">
+          <h3>التجزئة</h3>
+          <div class="for">موبايلات · إلكترونيات · ملابس · غذائي</div>
+          <div class="amount">$250 <small>مرة واحدة</small></div>
+          <div class="monthly">+ $30 / شهر</div>
+          <ul>
+            <li>10–12 مؤشراً</li>
+            <li>مبيعات + مخزون + ديون</li>
+            <li>أصناف راكدة وأكثر ربحاً</li>
+            <li>ربط تلقائي بـ Google Sheets</li>
+            <li>اختصار على الشاشة الرئيسية</li>
+            <li>جولتا تعديل</li>
+          </ul>
+          <a class="btn btn-primary" href="https://wa.me/963985202366?text=مرحبا،%20بدي%20باقة%20التجزئة" target="_blank" rel="noopener">الأكثر طلباً</a>
+        </div>
+
+        <div class="price">
+          <h3>المنشأة</h3>
+          <div class="for">صيدلية · معهد · عيادة أسنان</div>
+          <div class="amount">$450 <small>مرة واحدة</small></div>
+          <div class="monthly">+ $50 / شهر</div>
+          <ul>
+            <li>12–15 مؤشراً</li>
+            <li>تنبيه صلاحية / أقساط / مواعيد</li>
+            <li>حتى 3 مصادر بيانات</li>
+            <li>تدريب 45 دقيقة</li>
+            <li>3 جولات تعديل</li>
+          </ul>
+          <a class="btn btn-dark" href="https://wa.me/963985202366?text=مرحبا،%20بدي%20باقة%20المنشأة" target="_blank" rel="noopener">ابدأ</a>
+        </div>
+
+        <div class="price">
+          <h3>الجملة</h3>
+          <div class="for">مستودع · سلسلة · توزيع</div>
+          <div class="amount">$800+ <small>مرة واحدة</small></div>
+          <div class="monthly">+ $80 / شهر</div>
+          <ul>
+            <li>مندوبون وفروع</li>
+            <li>ربط كاشير / CRM</li>
+            <li>صلاحيات متعددة</li>
+            <li>تقرير أسبوعي</li>
+            <li>دعم أولوية</li>
+          </ul>
+          <a class="btn btn-ghost" href="https://wa.me/963985202366?text=مرحبا،%20بدي%20عرض%20سعر%20للجملة" target="_blank" rel="noopener">اطلب عرضاً</a>
+        </div>
+      </div>
+      <p class="ba-foot" style="text-align:center; margin-top:14px">
+        كل الأسعار بالدولار · دفعة كاملة للباقات حتى 200$ · 50% مقدماً لما فوقها · حوالة أو محفظة إلكترونية.
+      </p>
+    </div>
+  </section>
+
+  <!-- HOW -->
+  <section id="how">
+    <div class="wrap">
+      <div class="sec-head">
+        <span>كيف نعمل</span>
+        <h2>خمس خطوات — كلها عن بُعد</h2>
+        <p>من أول رسالة واتساب إلى التسليم، ما في زيارة ولا اجتماع في مكتب.</p>
+      </div>
+      <div class="steps">
+        <div class="step"><i>1</i><b>تشخيص مجاني</b><p>ترسل صورة من ملفك على واتساب. نرد بفيديو 3 دقائق نكشف فيه 3 تسريبات بأرقامك.</p></div>
+        <div class="step"><i>2</i><b>مكالمة 10 دقائق</b><p>Google Meet — نفهم شغلك ونحدد الباقة والمدة. بلا ضغط.</p></div>
+        <div class="step"><i>3</i><b>الدفعة الأولى</b><p>دفعة أولى (كاملة حتى 200$)، ونفتح لك مجلداً خاصاً على Drive لرفع الملفات.</p></div>
+        <div class="step"><i>4</i><b>البناء والتسليم</b><p>5–7 أيام. نسلمك الرابط وفيديو شرح، ونتدرب معك 30 دقيقة.</p></div>
+        <div class="step"><i>5</i><b>المتابعة</b><p>تقرير شهري + دعم على واتساب خلال 48 ساعة + تحديث الأرقام تلقائياً.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GUARANTEE -->
+  <section style="padding-top:0">
+    <div class="wrap">
+      <div class="guarantee">
+        <div>
+          <h3>ضمان مطابقة الأرقام</h3>
+          <p>
+            قبل التسليم نطابق 10 أرقام مرجعية مع ملفك الأصلي. إذا رقم واحد ما طابق،
+            نراجعه مجاناً — وإذا ما انحلّ، ترجعلك الدفعة الثانية. أنت ما تدفع مقابل لوحة أرقامها مش مؤكدة.
+          </p>
+        </div>
+        <a class="btn btn-primary" href="https://wa.me/963985202366?text=مرحبا%20رقيم،%20بدي%20أعرف%20أكثر%20عن%20الضمان" target="_blank" rel="noopener">اسأل عن الضمان</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head">
+        <span>أسئلة</span>
+        <h2>اللي بيسأل عنه الكل</h2>
+      </div>
+      <details>
+        <summary>هل تحتاجون زيارة لمحلي؟</summary>
+        <p>لا. كل شيء عن بُعد: واتساب، مكالمة Google Meet، ومجلد ملفات. هذا أسرع لك ولنا — وتقدر تخلص كل شيء من جوالك.</p>
+      </details>
+      <details>
+        <summary>شو بحتاج أجهّز قبل البدء؟</summary>
+        <p>نسخة من ملف المبيعات (آخر 3–6 أشهر)، كشف المخزون، وقائمة الديون إن وجدت. إذا كلها بجهازك، نرفعها على مجلد خاص ومحمي.</p>
+      </details>
+      <details>
+        <summary>كم بياخد الوقت؟</summary>
+        <p>5–7 أيام عمل من استلام الدفعة والملفات. الباقة الأساسية 3–4 أيام.</p>
+      </details>
+      <details>
+        <summary>بياناتي حساسة — كيف بتتعاملون معها؟</summary>
+        <p>نشتغل على نسخة، بصلاحية قراءة فقط، ونوقّع اتفاقية سرية. ما نشارك أي رقم مع طرف ثالث، ونحذف نسخنا بعد انتهاء العقد. الملف الأصلي يبقى عندك.</p>
+      </details>
+      <details>
+        <summary>النظام عندي كاشير — بتقدرون تربطوه؟</summary>
+        <p>غالباً نعم، حسب نوع النظام. الربط خدمة منفصلة (150–300$). وإذا ما أمكن، نستخرج تقريراً دورياً ونربطه — بنفس النتيجة تقريباً.</p>
+      </details>
+      <details>
+        <summary>شو إذا توقفت عن الدفع الشهري؟</summary>
+        <p>الداشبورد تبقى ملكك كملف، بس التحديث التلقائي والدعم والتنبيهات تتوقف. تقدر ترجع بأي وقت.</p>
+      </details>
+      <details>
+        <summary>بتشتغلون خارج سوريا؟</summary>
+        <p>نعم — كل شيء عن بُعد، ونخدم عملاء في الخليج وأوروبا بالدولار. نفس العملية، فرق العملة والدفع فقط.</p>
+      </details>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section style="padding-top:0">
+    <div class="wrap">
+      <div class="cta-band">
+        <h2>ابدأ بتشخيص مجاني — 15 دقيقة</h2>
+        <p>أرسل صورة من ملفك، ونرجّعلك فيديو قصير فيه أهم 3 أشياء تخسّرك فلوس اليوم. بلا التزام، وبلا مكالمات مزعجة.</p>
+        <div class="cta-actions">
+          <a class="btn btn-primary" href="https://wa.me/963985202366?text=مرحبا%20رقيم،%20بدي%20تشخيص%20مجاني" target="_blank" rel="noopener">راسلنا على واتساب</a>
+          <a class="btn btn-ghost" href="demo.html">شوف النموذج الحيّ</a>
+        </div>
+        <p style="margin:14px 0 0; font-size:12px; color:var(--muted)">
+          أو مباشرة على واتساب: <span dir="ltr" style="font-variant-numeric:tabular-nums">+963 985 202 366</span>
+        </p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>© <span id="y">2026</span> رقيم للأنظمة الرقمية — RAQEEM</div>
+    <div class="fl">
+      <a href="demo.html">نموذج الداشبورد</a>
+      <a href="#prices">الباقات</a>
+      <a href="https://wa.me/963985202366" dir="ltr">+963 985 202 366</a>
+      <a href="https://wa.me/963985202366">راسلنا</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  document.getElementById('y').textContent = new Date().getFullYear();
+</script>
+</body>
+</html>

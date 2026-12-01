@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لوحة المحل — موبايل سنتر، دمشق</title>
+<meta name="theme-color" content="#0e1a2b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#0e1a2b; --ink:#0f172a; --muted:#64748b; --muted-2:#94a3b8;
+    --line:#e6ebf2; --bg:#f4f6fa; --card:#ffffff;
+    --blue:#2563eb; --green:#0f9d76; --amber:#c98a00; --red:#dc2626;
+    --radius:16px;
+    --shadow:0 1px 2px rgba(15,23,42,.04), 0 8px 24px -12px rgba(15,23,42,.12);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:'IBM Plex Sans Arabic', Tahoma, system-ui, sans-serif;
+    background:var(--bg); color:var(--ink); font-size:14px; line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit;text-decoration:none}
+  .app{display:grid;grid-template-columns:248px 1fr;min-height:100vh}
+
+  .sidebar{background:var(--navy);color:#cbd5e1;padding:22px 16px;display:flex;flex-direction:column;gap:22px;position:sticky;top:0;height:100vh}
+  .brand{display:flex;align-items:center;gap:10px;padding:0 6px}
+  .brand-mark{width:38px;height:38px;border-radius:11px;flex:0 0 38px;background:linear-gradient(140deg,#22d3a5,#0f9d76 55%,#2563eb);display:grid;place-items:center;color:#04140f;font-weight:700;font-size:16px}
+  .brand-name{color:#fff;font-weight:700;font-size:15px;letter-spacing:.2px}
+  .brand-sub{font-size:10.5px;color:#7c8da6;letter-spacing:.6px}
+  .nav{display:flex;flex-direction:column;gap:2px;margin-top:4px}
+  .nav a{display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:10px;font-size:13px;color:#a9b8cc;transition:.18s}
+  .nav a:hover{background:rgba(255,255,255,.06);color:#fff}
+  .nav a.active{background:rgba(255,255,255,.09);color:#fff;font-weight:600}
+  .nav .dot{width:6px;height:6px;border-radius:99px;background:#3d5573}
+  .nav a.active .dot{background:#22d3a5;box-shadow:0 0 0 3px rgba(34,211,165,.18)}
+  .side-card{margin-top:auto;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);border-radius:13px;padding:12px}
+  .side-card b{color:#fff;font-size:12px;display:block;margin-bottom:3px}
+  .side-card p{margin:0;font-size:11px;color:#8fa1b8;line-height:1.55}
+  .side-btn{margin-top:10px;width:100%;border:0;cursor:pointer;padding:8px;border-radius:8px;background:#22d3a5;color:#04140f;font-family:inherit;font-weight:700;font-size:11.5px}
+  .side-btn:hover{background:#3ee0b4}
+
+  main{padding:22px 26px 40px;min-width:0}
+  .topbar{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:20px}
+  .title-wrap h1{font-size:20px;margin:0 0 3px;font-weight:700;letter-spacing:-.2px}
+  .title-wrap p{margin:0;color:var(--muted);font-size:12.5px}
+  .status{display:inline-flex;align-items:center;gap:6px;margin-top:7px;background:#e9f8f2;color:#0b7a5b;border:1px solid #c8efe2;padding:3px 9px;border-radius:99px;font-size:11px;font-weight:600}
+  .pulse{width:6px;height:6px;border-radius:99px;background:var(--green);animation:pulse 2.2s infinite}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(15,157,118,.5)}50%{box-shadow:0 0 0 5px rgba(15,157,118,0)}}
+  .controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  select,.btn{font-family:inherit;font-size:12.5px;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 11px;cursor:pointer;box-shadow:0 1px 2px rgba(15,23,42,.03)}
+  select:focus,.btn:focus{outline:2px solid #c7dcff;outline-offset:1px}
+  .btn{display:inline-flex;align-items:center;gap:6px;font-weight:600}
+  .btn:hover{border-color:#cfdaea}
+
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:12px;margin-bottom:14px}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 15px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+  .kpi::after{content:"";position:absolute;inset-inline-start:0;top:0;bottom:0;width:3px;background:var(--blue)}
+  .kpi.green::after{background:var(--green)} .kpi.amber::after{background:var(--amber)} .kpi.red::after{background:var(--red)}
+  .kpi .lbl{font-size:11.5px;color:var(--muted);display:flex;align-items:center;gap:5px}
+  .kpi .val{font-size:25px;font-weight:700;letter-spacing:-.6px;margin:5px 0 2px;line-height:1.2}
+  .kpi .sub{font-size:11px;color:var(--muted-2)}
+  .delta{font-size:11px;font-weight:700;padding:1px 6px;border-radius:6px;display:inline-block}
+  .delta.up{color:#0b7a5b;background:#e9f8f2}
+  .delta.down{color:#b91c1c;background:#fdeaea}
+
+  .grid{display:grid;gap:14px;margin-bottom:14px}
+  .g-2-1{grid-template-columns:1.9fr 1fr}
+  .g-1-1{grid-template-columns:1fr 1fr}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow);min-width:0}
+  .card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+  .card-head h2{font-size:13.5px;font-weight:700;margin:0}
+  .card-head span{font-size:11px;color:var(--muted-2)}
+  .chart-box{position:relative;height:280px}
+  .chart-box.sm{height:250px}
+
+  .tbl-scroll{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th{text-align:right;font-weight:600;color:var(--muted);font-size:11px;padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
+  td{padding:10px 8px;border-bottom:1px solid #f1f5f9;white-space:nowrap}
+  tr:last-child td{border-bottom:0}
+  tbody tr:hover{background:#fafcff}
+  .client{display:flex;align-items:center;gap:8px;font-weight:600}
+  .avatar{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:#eef2f7;color:#475569;font-size:11px;font-weight:700;flex:0 0 26px}
+  .tag{font-size:10.5px;padding:2px 7px;border-radius:6px;background:#eef2f7;color:#475569;font-weight:600}
+  .tag.ok{background:#e9f8f2;color:#0b7a5b}
+  .tag.late{background:#fdeaea;color:#b91c1c}
+  .num{font-variant-numeric:tabular-nums;font-weight:600}
+
+  .alerts{display:flex;flex-direction:column;gap:8px}
+  .alert{display:flex;gap:10px;padding:10px 11px;border-radius:11px;background:#fafcff;border:1px solid var(--line)}
+  .alert .ico{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;font-size:12px;flex:0 0 22px}
+  .alert.danger .ico{background:#fdeaea;color:#b91c1c}
+  .alert.warn .ico{background:#fdf6e3;color:#96660a}
+  .alert.info .ico{background:#eaf1ff;color:#1d4ed8}
+  .alert b{display:block;font-size:12px;margin-bottom:1px}
+  .alert p{margin:0;font-size:11.5px;color:var(--muted)}
+  .insight{background:linear-gradient(120deg,#eef5ff,#f4f9ff);border:1px solid #dbe8fb;border-radius:13px;padding:13px 15px;font-size:12.5px;color:#1e3a5f}
+  .insight b{color:#0f2f57}
+  footer{margin-top:22px;text-align:center;color:var(--muted-2);font-size:11px}
+
+  .toast{position:fixed;bottom:22px;inset-inline-start:50%;transform:translate(-50%,20px);background:var(--navy);color:#fff;padding:10px 16px;border-radius:11px;font-size:12px;opacity:0;pointer-events:none;transition:.28s;box-shadow:0 12px 30px -10px rgba(0,0,0,.4);z-index:50}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  @media (max-width:980px){
+    .app{grid-template-columns:1fr}
+    .sidebar{position:static;height:auto;flex-direction:row;align-items:center;gap:12px;overflow-x:auto;padding:12px 14px}
+    .nav{flex-direction:row;margin:0;overflow-x:auto;gap:2px}
+    .nav a{padding:7px 9px;white-space:nowrap}
+    .side-card{display:none}.brand-sub{display:none}
+    main{padding:14px}
+    .g-2-1,.g-1-1{grid-template-columns:1fr}
+    .chart-box,.chart-box.sm{height:240px}
+  }
+  @media print{
+    .sidebar,.controls,.toast{display:none}
+    .app{grid-template-columns:1fr}
+    .card,.kpi{box-shadow:none;break-inside:avoid}
+    body{background:#fff}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">ر</div>
+      <div>
+        <div class="brand-name">رقيم</div>
+        <div class="brand-sub">RAQEEM · DIGITAL SYSTEMS</div>
+      </div>
+    </div>
+    <nav class="nav">
+      <a href="#overview" class="active"><i class="dot"></i>نظرة عامة</a>
+      <a href="#sales"><i class="dot"></i>المبيعات</a>
+      <a href="#stock"><i class="dot"></i>المخزون</a>
+      <a href="#debts"><i class="dot"></i>ديون الزبائن</a>
+      <a href="#alerts"><i class="dot"></i>التنبيهات</a>
+    </nav>
+    <div class="side-card">
+      <b>جاهز على جوالك</b>
+      <p>أضف الصفحة إلى الشاشة الرئيسية وتابع محلك بضغطة واحدة.</p>
+      <button class="side-btn" id="syncBtn">تحديث البيانات الآن</button>
+    </div>
+  </aside>
+
+  <main>
+    <div class="topbar" id="overview">
+      <div class="title-wrap">
+        <h1>موبايل سنتر</h1>
+        <p>موبايلات وإلكترونيات — سوق الهالة، دمشق · آخر جرد: 25 تشرين الثاني</p>
+        <div class="status"><i class="pulse"></i>متزامن مع Google Sheets · آخر تحديث <span id="lastSync">قبل 4 دقائق</span></div>
+      </div>
+      <div class="controls">
+        <select id="periodSel" aria-label="الفترة">
+          <option value="1">هذا الشهر</option>
+          <option value="3">آخر 3 أشهر</option>
+          <option value="12">آخر 12 شهراً</option>
+        </select>
+        <button class="btn" onclick="window.print()">طباعة / PDF</button>
+      </div>
+    </div>
+
+    <section class="kpis">
+      <div class="kpi">
+        <div class="lbl" id="salesLabel">مبيعات الشهر</div>
+        <div class="val" id="kpiSales">$38,400</div>
+        <div class="sub"><span class="delta up" id="salesDelta">▲ 9.1%</span> <span id="salesDeltaNote">مقارنة بالشهر الماضي</span></div>
+      </div>
+      <div class="kpi green">
+        <div class="lbl" id="profitLabel">صافي الربح</div>
+        <div class="val" id="kpiProfit">$7,120</div>
+        <div class="sub">هامش <b id="kpiMargin">18.5%</b></div>
+      </div>
+      <div class="kpi">
+        <div class="lbl">قيمة المخزون</div>
+        <div class="val">$52,600</div>
+        <div class="sub">312 صنفاً · بسعر الشراء</div>
+      </div>
+      <div class="kpi red">
+        <div class="lbl">ديون الزبائن</div>
+        <div class="val">$9,850</div>
+        <div class="sub">23 زبوناً · <b>3</b> تجاوزوا 60 يوماً</div>
+      </div>
+      <div class="kpi amber">
+        <div class="lbl">أصناف راكدة</div>
+        <div class="val">34</div>
+        <div class="sub">بقيمة $6,300 · <b>12%</b> من المخزون</div>
+      </div>
+    </section>
+
+    <section class="grid g-2-1" id="sales">
+      <div class="card">
+        <div class="card-head">
+          <h2>المبيعات مقابل الربح</h2>
+          <span>آخر 12 شهراً</span>
+        </div>
+        <div class="chart-box"><canvas id="trendChart"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <h2>المبيعات حسب القسم</h2>
+          <span>هذا الشهر</span>
+        </div>
+        <div class="chart-box sm"><canvas id="catChart"></canvas></div>
+      </div>
+    </section>
+
+    <section class="grid g-1-1">
+      <div class="card">
+        <div class="card-head">
+          <h2>أعلى الأصناف ربحاً</h2>
+          <span>وليس مبيعاً</span>
+        </div>
+        <div class="chart-box sm"><canvas id="productChart"></canvas></div>
+      </div>
+
+      <div class="card" id="debts">
+        <div class="card-head">
+          <h2>ديون الزبائن</h2>
+          <span>أكبر 6 أرصدة</span>
+        </div>
+        <div class="tbl-scroll">
+          <table>
+            <thead>
+              <tr><th>الزبون</th><th>المبلغ</th><th>آخر دفعة</th><th>العمر</th><th>الحالة</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><div class="client"><span class="avatar">أ</span>أبو يوسف</div></td><td class="num">$2,400</td><td>12 تشرين الثاني</td><td>47 يوماً</td><td><span class="tag late">متأخر</span></td></tr>
+              <tr><td><div class="client"><span class="avatar">أ</span>محل الأمانة</div></td><td class="num">$1,850</td><td>20 تشرين الأول</td><td>70 يوماً</td><td><span class="tag late">متأخر</span></td></tr>
+              <tr><td><div class="client"><span class="avatar">ر</span>مؤسسة الرمال</div></td><td class="num">$980</td><td>1 أيلول</td><td>90 يوماً</td><td><span class="tag late">متأخر</span></td></tr>
+              <tr><td><div class="client"><span class="avatar">و</span>وسيم ح.</div></td><td class="num">$1,300</td><td>5 تشرين الثاني</td><td>25 يوماً</td><td><span class="tag ok">ضمن المدة</span></td></tr>
+              <tr><td><div class="client"><span class="avatar">س</span>سامر ع.</div></td><td class="num">$760</td><td>18 تشرين الثاني</td><td>12 يوماً</td><td><span class="tag ok">ضمن المدة</span></td></tr>
+              <tr><td><div class="client"><span class="avatar">ن</span>نور الدين</div></td><td class="num">$520</td><td>25 تشرين الثاني</td><td>5 أيام</td><td><span class="tag ok">ضمن المدة</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid g-1-1" id="stock">
+      <div class="card">
+        <div class="card-head">
+          <h2>أصناف راكدة</h2>
+          <span>لم تُبع من 90 يوماً</span>
+        </div>
+        <div class="tbl-scroll">
+          <table>
+            <thead>
+              <tr><th>الصنف</th><th>الكمية</th><th>القيمة</th><th>آخر بيع</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>كفر iPhone 12</td><td class="num">48</td><td class="num">$960</td><td><span class="tag late">14 حزيران</span></td></tr>
+              <tr><td>بطارية Note 9</td><td class="num">35</td><td class="num">$700</td><td><span class="tag late">22 أيار</span></td></tr>
+              <tr><td>شاشة حماية قديمة</td><td class="num">120</td><td class="num">$600</td><td><span class="tag late">3 تموز</span></td></tr>
+              <tr><td>سماعة سلكية</td><td class="num">60</td><td class="num">$480</td><td><span class="tag late">9 آب</span></td></tr>
+              <tr><td>شاحن 5W</td><td class="num">80</td><td class="num">$400</td><td><span class="tag late">30 حزيران</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card" id="alerts">
+        <div class="card-head">
+          <h2>تنبيهات تحتاج قرارك</h2>
+          <span>3 عناصر</span>
+        </div>
+        <div class="alerts">
+          <div class="alert danger">
+            <div class="ico">!</div>
+            <div><b>3 زبائن تجاوزوا 60 يوماً — $5,230</b>
+            <p>أقدمها مؤسسة الرمال (90 يوماً). التحصيل الآن أهم من أي بيع جديد.</p></div>
+          </div>
+          <div class="alert warn">
+            <div class="ico">↓</div>
+            <div><b>34 صنفاً راكداً بقيمة $6,300</b>
+            <p>12% من رأس مالك نايم على الرف. اعمل عليها عرض تصفية قبل نهاية الشهر.</p></div>
+          </div>
+          <div class="alert info">
+            <div class="ico">i</div>
+            <div><b>6 أصناف سريعة الدوران نفدت هذا الأسبوع</b>
+            <p>كلها إكسسوارات — فرصة بيع ضائعة تقارب $450. راجع طلب المورّد.</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid" style="grid-template-columns:1fr">
+      <div class="card">
+        <div class="card-head">
+          <h2>خلاصة الأسبوع</h2>
+          <span>تحليل تلقائي</span>
+        </div>
+        <div class="insight">
+          <b>الكاش النائم:</b> تحصيل 50% من الديون المتأخرة ($2,615) + تصفية نصف الأصناف الراكدة ($3,150)
+          يعطيك <b>~$5,765</b> كاشاً خلال أسبوعين، بدون فاتورة بيع جديدة.
+          <br><br>
+          <b>الربح:</b> الإكسسوارات تمثّل 24% من المبيعات لكن 38% من الربح. زد مساحة عرضها
+          واربطها مع كل عملية بيع موبايل — هذا أرخص نمو ممكن.
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      نموذج عرض — البيانات تجريبية وليست لمحل حقيقي · يُحدَّث تلقائياً من Google Sheets ·
+      <span id="year">2026</span>
+    </footer>
+  </main>
+</div>
+
+<div class="toast" id="toast">تمت المزامنة مع Google Sheets — كل الأرقام محدّثة.</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  const LABELS = ['كانون الأول','كانون الثاني','شباط','آذار','نيسان','أيار','حزيران','تموز','آب','أيلول','تشرين الأول','تشرين الثاني'];
+  const SALES  = [26400,27900,29300,27100,31200,33500,32800,35200,36100,34700,35200,38400];
+  const PROFIT = [4100,4400,4800,4300,5200,5600,5400,6100,6300,5900,6200,7120];
+
+  const CATS = [
+    { name:'موبايلات', value:46, color:'#0e1a2b' },
+    { name:'إكسسوارات', value:24, color:'#2563eb' },
+    { name:'صيانة', value:18, color:'#0f9d76' },
+    { name:'أجهزة', value:12, color:'#c98a00' }
+  ];
+
+  const PRODUCTS = [
+    { name:'iPhone 15 Pro', value:1850 },
+    { name:'Samsung A55', value:1240 },
+    { name:'شاحن أصلي 25W', value:860 },
+    { name:'سماعات بلوتوث', value:720 },
+    { name:'صيانة شاشة', value:680 },
+    { name:'كفرات حماية', value:540 }
+  ];
+
+  const state = { period:'1' };
+  const el = id => document.getElementById(id);
+  const setText = (id, v) => { const n = el(id); if (n) n.textContent = v; };
+  const fmt = n => '$' + Math.round(n).toLocaleString('en-US');
+  const fmtK = n => Math.round(n/1000) + ' ألف';
+
+  if (typeof Chart === 'undefined') {
+    document.querySelectorAll('.chart-box').forEach(b => {
+      b.innerHTML = '<div style="display:grid;place-items:center;height:100%;color:#94a3b8;font-size:12px">تعذّر تحميل مكتبة الرسوم — تحقّق من الاتصال</div>';
+    });
+    return;
+  }
+
+  Chart.defaults.font.family = "'IBM Plex Sans Arabic', Tahoma, sans-serif";
+  Chart.defaults.color = '#64748b';
+  Chart.defaults.font.size = 11;
+
+  const trendCtx = el('trendChart').getContext('2d');
+  const grad = trendCtx.createLinearGradient(0, 0, 0, 280);
+  grad.addColorStop(0, 'rgba(37,99,235,.22)');
+  grad.addColorStop(1, 'rgba(37,99,235,0)');
+
+  new Chart(trendCtx, {
+    type: 'line',
+    data: {
+      labels: LABELS,
+      datasets: [
+        { label:'المبيعات', data: SALES, borderColor:'#2563eb', backgroundColor: grad, fill:true,
+          tension:.38, borderWidth:2.4, pointRadius:0, pointHoverRadius:5,
+          pointHoverBackgroundColor:'#2563eb', pointHoverBorderColor:'#fff', pointHoverBorderWidth:2 },
+        { label:'صافي الربح', data: PROFIT, borderColor:'#0f9d76', backgroundColor:'transparent', fill:false,
+          tension:.38, borderWidth:2.2, borderDash:[5,4], pointRadius:0, pointHoverRadius:4 }
+      ]
+    },
+    options: {
+      responsive:true, maintainAspectRatio:false,
+      interaction:{ mode:'index', intersect:false },
+      plugins:{
+        legend:{ position:'top', rtl:true,
+          labels:{ usePointStyle:true, pointStyle:'circle', boxWidth:7, boxHeight:7, padding:16 } },
+        tooltip:{ rtl:true, textDirection:'rtl', backgroundColor:'#0e1a2b', padding:10, cornerRadius:8,
+          callbacks:{ label: c => ' ' + c.dataset.label + ': ' + fmt(c.parsed.y) } }
+      },
+      scales:{
+        x:{ grid:{display:false}, border:{display:false}, ticks:{ maxRotation:0, autoSkip:true } },
+        y:{ beginAtZero:true, border:{display:false}, grid:{color:'#eef2f7'},
+            ticks:{ callback:v => fmtK(v), maxTicksLimit:5 } }
+      }
+    }
+  });
+
+  new Chart(el('catChart').getContext('2d'), {
+    type:'doughnut',
+    data:{
+      labels: CATS.map(c => c.name),
+      datasets:[{ data: CATS.map(c => c.value), backgroundColor: CATS.map(c => c.color),
+                  borderWidth:3, borderColor:'#fff', hoverOffset:5 }]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false, cutout:'64%', layout:{padding:4},
+      plugins:{
+        legend:{ position:'bottom', rtl:true,
+          labels:{ usePointStyle:true, pointStyle:'circle', boxWidth:7, boxHeight:7, padding:11 } },
+        tooltip:{ rtl:true, textDirection:'rtl', backgroundColor:'#0e1a2b', padding:9, cornerRadius:8,
+          callbacks:{ label: c => ' ' + c.label + ': ' + c.parsed + '%' } }
+      }
+    }
+  });
+
+  new Chart(el('productChart').getContext('2d'), {
+    type:'bar',
+    data:{
+      labels: PRODUCTS.map(p => p.name),
+      datasets:[{ label:'الربح', data: PRODUCTS.map(p => p.value), backgroundColor:'#0f9d76',
+                  hoverBackgroundColor:'#0b7a5b', borderRadius:6, barThickness:16 }]
+    },
+    options:{
+      indexAxis:'y', responsive:true, maintainAspectRatio:false,
+      plugins:{
+        legend:{ display:false },
+        tooltip:{ rtl:true, textDirection:'rtl', backgroundColor:'#0e1a2b', padding:9, cornerRadius:8,
+          callbacks:{ label: c => ' ' + fmt(c.parsed.x) } }
+      },
+      scales:{
+        x:{ beginAtZero:true, border:{display:false}, grid:{color:'#eef2f7'},
+            ticks:{ callback:v => fmtK(v), maxTicksLimit:4 } },
+        y:{ grid:{display:false}, border:{display:false}, ticks:{ font:{size:11} } }
+      }
+    }
+  });
+
+  function sumLast(arr, n, offset) {
+    const end = arr.length - offset;
+    return arr.slice(Math.max(0, end - n), end).reduce((a, b) => a + b, 0);
+  }
+
+  function render() {
+    const p = Number(state.period);
+    const sales = sumLast(SALES, p, 0);
+    const profit = sumLast(PROFIT, p, 0);
+    const prevSales = sumLast(SALES, p, p);
+    const prevProfit = sumLast(PROFIT, p, p);
+
+    setText('kpiSales', fmt(sales));
+    setText('kpiProfit', fmt(profit));
+    setText('kpiMargin', ((profit / sales) * 100).toFixed(1) + '%');
+
+    const labels = { '1':'مبيعات الشهر', '3':'مبيعات 3 أشهر', '12':'مبيعات السنة' };
+    setText('salesLabel', labels[state.period]);
+
+    const d = el('salesDelta'), note = el('salesDeltaNote');
+    if (p === 12) {
+      d.style.display = 'none'; note.textContent = 'السنة المالية 2026';
+    } else {
+      d.style.display = '';
+      const pct = prevSales ? ((sales - prevSales) / prevSales) * 100 : 0;
+      d.textContent = (pct >= 0 ? '▲ ' : '▼ ') + Math.abs(pct).toFixed(1) + '%';
+      d.className = 'delta ' + (pct >= 0 ? 'up' : 'down');
+      note.textContent = p === 1 ? 'مقارنة بالشهر الماضي' : 'مقارنة بالفترة السابقة';
+    }
+  }
+
+  el('periodSel').addEventListener('change', e => { state.period = e.target.value; render(); });
+
+  const toast = el('toast');
+  el('syncBtn').addEventListener('click', () => {
+    setText('lastSync', 'الآن');
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2600);
+  });
+
+  document.querySelectorAll('.nav a').forEach(a => {
+    a.addEventListener('click', () => {
+      document.querySelectorAll('.nav a').forEach(x => x.classList.remove('active'));
+      a.classList.add('active');
+    });
+  });
+
+  render();
+  setText('year', String(new Date().getFullYear()));
+})();
+</script>
+</body>
+</html>
