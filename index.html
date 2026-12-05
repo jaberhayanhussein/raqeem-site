@@ -161,7 +161,7 @@
   .feat .ico-box{margin:0; flex:0 0 38px}
 
   /* pricing */
-  .prices{display:grid; grid-template-columns:repeat(4,1fr); gap:14px; align-items:stretch}
+  .prices{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; align-items:stretch}
   .price{background:#fff; border:1px solid var(--line); border-radius:var(--radius); padding:20px; display:flex; flex-direction:column; box-shadow:var(--shadow)}
   .price.hot{border-color:#B9EBDD; box-shadow:0 0 0 3px rgba(43,217,174,.14), var(--shadow); position:relative}
   .price.hot::before{content:"الأكثر طلباً"; position:absolute; top:-11px; inset-inline-start:18px; background:var(--teal); color:#03241C; font-size:10px; font-weight:700; padding:2px 9px; border-radius:99px}
@@ -174,6 +174,17 @@
   .price li{display:flex; gap:6px; align-items:flex-start}
   .price li::before{content:"✓"; color:var(--teal); font-weight:700; font-size:10px; margin-top:3px}
   .price .btn{margin-top:auto; width:100%; font-size:12.5px; padding:9px}
+
+  .start-strip{
+    display:flex; align-items:center; justify-content:space-between; gap:18px;
+    background:#fff; border:1px dashed #9FE3CF; border-radius:16px;
+    padding:15px 20px; margin-bottom:16px; flex-wrap:wrap;
+    box-shadow:0 1px 2px rgba(15,23,42,.03);
+  }
+  .start-strip b{font-size:14.5px; display:block}
+  .start-strip span{font-size:11.5px; color:var(--muted)}
+  .start-strip .tag-price{font-size:24px; font-weight:700; color:var(--teal); letter-spacing:-1px}
+  .start-strip .tag-price small{font-size:10px; color:var(--muted); font-weight:400; letter-spacing:0}
 
   /* process */
   .steps{display:grid; grid-template-columns:repeat(5,1fr); gap:12px; counter-reset:s}
@@ -427,24 +438,18 @@
       <div class="sec-head">
         <span>الباقات</span>
         <h2>أسعار واضحة — بلا مفاجآت</h2>
-        <p>الدفع مرة واحدة للبناء + شهري للاستضافة والتحديث والدعم. خصم 40% لأول 5 عملاء مقابل شهادة وإحالتين.</p>
+        <p>الدفع مرة واحدة للبناء + شهري للاستضافة والتحديث والدعم. خصم 50% لأول 5 عملاء مقابل شهادة وإحالتين.</p>
       </div>
-      <div class="prices">
-        <div class="price">
-          <h3>أساسية</h3>
-          <div class="for">محل صغير، مصدر بيانات واحد</div>
-          <div class="amount">$120 <small>مرة واحدة</small></div>
-          <div class="monthly">+ $15 / شهر</div>
-          <ul>
-            <li>5 مؤشرات أساسية</li>
-            <li>ملف إكسل واحد</li>
-            <li>داشبورد على الجوال</li>
-            <li>فيديو شرح</li>
-            <li>تعديل واحد</li>
-          </ul>
-          <a class="btn btn-dark" href="https://wa.me/963985202366?text=مرحبا،%20بدي%20باقة%20الأساسية" target="_blank" rel="noopener">ابدأ</a>
+      <div class="start-strip">
+        <div>
+          <b>مو متأكد؟ ابدأ بـ«لمحة»</b>
+          <span>ملف واحد · 3 مؤشرات · تسليم 48 ساعة · بدون التزام شهري</span>
         </div>
+        <div class="tag-price">99$ <small>مرة واحدة</small></div>
+        <a class="btn btn-primary" href="https://wa.me/963985202366?text=مرحبا،%20بدي%20باقة%20لمحة%2099" target="_blank" rel="noopener">ابدأ بلمحة</a>
+      </div>
 
+      <div class="prices">
         <div class="price hot">
           <h3>التجزئة</h3>
           <div class="for">موبايلات · إلكترونيات · ملابس · غذائي</div>
@@ -492,7 +497,7 @@
         </div>
       </div>
       <p class="ba-foot" style="text-align:center; margin-top:14px">
-        كل الأسعار بالدولار · دفعة كاملة للباقات حتى 200$ · 50% مقدماً لما فوقها · حوالة أو محفظة إلكترونية.
+        كل الأسعار بالدولار · دفعة كاملة حتى 200$ · 50% مقدماً لما فوقها · تقسيم على 3 دفعات بدون فوائد · ضمان استرداد 7 أيام.
       </p>
     </div>
   </section>
@@ -520,10 +525,10 @@
     <div class="wrap">
       <div class="guarantee">
         <div>
-          <h3>ضمان مطابقة الأرقام</h3>
+          <h3>ضمان مزدوج: أرقام مطابقة، أو مالك ترجع</h3>
           <p>
-            قبل التسليم نطابق 10 أرقام مرجعية مع ملفك الأصلي. إذا رقم واحد ما طابق،
-            نراجعه مجاناً — وإذا ما انحلّ، ترجعلك الدفعة الثانية. أنت ما تدفع مقابل لوحة أرقامها مش مؤكدة.
+            قبل التسليم نطابق 10 أرقام مرجعية مع ملفك الأصلي. إذا رقم واحد ما طابق، نراجعه مجاناً.
+            وإذا ما اشتغلت اللوحة معك خلال 7 أيام من التسليم، ترجعلك كل المدفوع — بلا جدال.
           </p>
         </div>
         <a class="btn btn-primary" href="https://wa.me/963985202366?text=مرحبا%20رقيم،%20بدي%20أعرف%20أكثر%20عن%20الضمان" target="_blank" rel="noopener">اسأل عن الضمان</a>
@@ -548,7 +553,7 @@
       </details>
       <details>
         <summary>كم بياخد الوقت؟</summary>
-        <p>5–7 أيام عمل من استلام الدفعة والملفات. الباقة الأساسية 3–4 أيام.</p>
+        <p>5–7 أيام عمل للباقات الكاملة · 48 ساعة لباقة «لمحة» · العدّ يبدأ من استلام الدفعة والملفات.</p>
       </details>
       <details>
         <summary>بياناتي حساسة — كيف بتتعاملون معها؟</summary>
@@ -565,6 +570,14 @@
       <details>
         <summary>بتشتغلون خارج سوريا؟</summary>
         <p>نعم — كل شيء عن بُعد، ونخدم عملاء في الخليج وأوروبا بالدولار. نفس العملية، فرق العملة والدفع فقط.</p>
+      </details>
+      <details>
+        <summary>هل بقدر أدفع على دفعات؟</summary>
+        <p>نعم. أي باقة تنقسم على 3 دفعات متساوية بدون فوائد: تدفع الثلث عند البدء، والثلث الثاني عند أول مراجعة، والثلث الأخير قبل التسليم النهائي.</p>
+      </details>
+      <details>
+        <summary>شو يصير إذا ما عجبني الشغل؟</summary>
+        <p>عندك 7 أيام من التسليم. إذا ما طابقت الأرقام أو ما اشتغلت اللوحة معك، نراجعها مجاناً — وإذا ما انحلّت، ترجعلك كل المدفوع، ونسحب الوصول للوحة.</p>
       </details>
     </div>
   </section>
